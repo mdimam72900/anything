@@ -1,0 +1,36 @@
+diff --git a/node_modules/react-native/index.js b/node_modules/react-native/index.js
+--- a/node_modules/react-native/index.js
++++ b/node_modules/react-native/index.js
+@@ -409,6 +409,9 @@
+   get VirtualViewMode() {
+     return require('./src/private/components/virtualview/VirtualView')
+       .VirtualViewMode;
++  },
++  get Slider() {
++    return require('@react-native-community/slider').default;
+   },
+   // #endregion
+ } as ReactNativePublicAPI;
+diff --git a/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm b/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
+--- a/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
++++ b/node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios/ReactCommon/RCTTurboModule.mm
+@@ -479,7 +479,7 @@
+         // See https://github.com/reactwg/react-native-new-architecture/discussions/276#discussioncomment-12567155
+         throw convertNSExceptionToJSError(runtime, exception, std::string{moduleName}, methodNameStr);
+       } else {
+-        @throw addModuleIdentityToException(exception, std::string{moduleName}, methodNameStr);
++        RCTLogError(@"Exception thrown while invoking async method %s.%s: %@", moduleName, methodNameStr.c_str(), exception);
+       }
+     } @finally {
+       [retainedObjectsForInvocation removeAllObjects];
+@@ -541,7 +541,7 @@
+     } @catch (NSException *exception) {
+-      // Void methods are always async, re-throw instead of converting to
+-      // JSError, same as the async branch in performMethodInvocation.
++      // Async dispatch has no exception consumer; log rather than crash.
++      // Keep the same behavior as the async branch in performMethodInvocation.
+-      @throw addModuleIdentityToException(exception, std::string{moduleName}, methodNameStr);
++      RCTLogError(@"Exception thrown while invoking async method %s.%s: %@", moduleName, methodNameStr.c_str(), exception);
+     } @finally {
+       [retainedObjectsForInvocation removeAllObjects];
+     }
